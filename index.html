@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عيادة الدكتور أمين — نظام الحجز الذكي</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px;
+}
+h1.page-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 12px;
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+.container {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 760px;
+  min-height: 560px;
+}
+.panel {
+  flex: 1;
+  border-radius: 14px;
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+.panel-header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #075E54;
+}
+.panel-header.blue { background: #1976d2; }
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: #fff;
+  background: rgba(255,255,255,0.2);
+  flex-shrink: 0;
+}
+.header-text { flex: 1; }
+.header-name { font-size: 14px; font-weight: 600; color: #fff; }
+.header-sub { font-size: 11px; color: rgba(255,255,255,0.75); }
+.wa-bg {
+  flex: 1;
+  background: #efeae2;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.msg {
+  max-width: 82%;
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.55;
+  position: relative;
+}
+.msg-in {
+  background: #fff;
+  color: #111;
+  align-self: flex-start;
+  border-radius: 2px 10px 10px 10px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.msg-out {
+  background: #dcf8c6;
+  color: #111;
+  align-self: flex-end;
+  border-radius: 10px 2px 10px 10px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.msg-time {
+  font-size: 10px;
+  color: #999;
+  margin-top: 3px;
+  text-align: left;
+}
+.quick-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px 4px;
+  background: #efeae2;
+  border-top: 1px solid #ddd;
+}
+.quick-btn {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 16px;
+  border: 1px solid #25D366;
+  background: #fff;
+  color: #25D366;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.quick-btn:hover { background: #25D366; color: #fff; }
+.wa-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #f0f0f0;
+  background: #f0f2f5;
+}
+.wa-input input {
+  flex: 1;
+  border: none;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 13px;
+  background: #fff;
+  color: #111;
+  outline: none;
+  font-family: inherit;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.wa-input input::placeholder { color: #aaa; }
+.send-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: #25D366;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 17px;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.send-btn:hover { background: #1ebe5d; }
+.panel-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  padding: 10px 14px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.queue-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #eee;
+  background: #fafafa;
+  transition: all 0.3s;
+}
+.queue-item.done { opacity: 0.4; }
+.queue-item.done .queue-name { text-decoration: line-through; }
+.queue-item.active { border-color: #25D366; background: #f0fdf4; }
+.queue-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #e3f2fd;
+  color: #1565c0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  flex-shrink: 0;
+}
+.queue-name { font-size: 13px; color: #222; font-weight: 500; }
+.queue-phone { font-size: 11px; color: #999; }
+.current-badge {
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.check-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+  color: #888;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.check-btn:hover { background: #25D366; color: #fff; border-color: #25D366; }
+.stats-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+.stat-box {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #eee;
+}
+.stat-num { font-size: 20px; font-weight: 700; color: #1976d2; }
+.stat-label { font-size: 10px; color: #888; margin-top: 2px; }
+@media (max-width: 500px) {
+  .container { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<h1 class="page-title">🏥 نظام الطابور الذكي — عيادة الدكتور أمين</h1>
+
+<div class="container">
+
+  <!-- شاشة المريض -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="avatar"><i class="ti ti-stethoscope"></i></div>
+      <div class="header-text">
+        <div class="header-name">عيادة الدكتور أمين</div>
+        <div class="header-sub" id="onlineStatus">متصل الآن ✓</div>
+      </div>
+    </div>
+
+    <div class="wa-bg" id="chat"></div>
+
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="sendMsg('حجز')">📋 حجز</button>
+      <button class="quick-btn" onclick="sendMsg('فين وصلتو؟')">📍 فين وصلتو؟</button>
+      <button class="quick-btn" onclick="sendMsg('إلغاء')">❌ إلغاء</button>
+    </div>
+
+    <div class="wa-input">
+      <input type="text" id="msgInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter') sendMsg()" />
+      <button class="send-btn" onclick="sendMsg()">
+        <i class="ti ti-send"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- لوحة الكاتبة -->
+  <div class="panel">
+    <div class="panel-header blue">
+      <div class="avatar"><i class="ti ti-layout-dashboard"></i></div>
+      <div class="header-text">
+        <div class="header-name">لوحة الكاتبة</div>
+        <div class="header-sub" id="queueStatus">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <div class="panel-label">قائمة الحجوزات اليوم</div>
+    <div class="queue-list" id="queueList"></div>
+
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">إجمالي</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statDone">0</div>
+        <div class="stat-label">تم فحصهم</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statWaiting">0</div>
+        <div class="stat-label">في الانتظار</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const queue = [
+  { id: 1, name: 'فاطمة الزهراء', phone: '0612345678', done: false },
+  { id: 2, name: 'حسن المكي',     phone: '0698765432', done: false },
+  { id: 3, name: 'خديجة بنعلي',  phone: '0623456789', done: false },
+];
+
+let nameStep = false;
+
+const now = () => {
+  const d = new Date();
+  return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+};
+
+function renderQueue() {
+  const list = document.getElementById('queueList');
+  const remaining = queue.filter(p => !p.done);
+  const current = remaining[0];
+  document.getElementById('queueStatus').textContent =
+    remaining.length > 0
+      ? remaining.length + ' مرضى في الانتظار'
+      : 'الطابور فارغ ✓';
+  document.getElementById('statTotal').textContent = queue.length;
+  document.getElementById('statDone').textContent = queue.filter(p=>p.done).length;
+  document.getElementById('statWaiting').textContent = remaining.length;
+  list.innerHTML = queue.map(p => {
+    const isActive = current && current.id === p.id;
+    return `<div class="queue-item ${p.done?'done':''} ${isActive?'active':''}">
+      <div class="queue-num">${p.id}</div>
+      <div style="flex:1">
+        <div class="queue-name">${p.name}</div>
+        <div class="queue-phone">${p.phone}</div>
+      </div>
+      ${isActive ? '<span class="current-badge">الآن عند الطبيب</span>' : ''}
+      ${!p.done
+        ? `<button class="check-btn" onclick="markDone(${p.id})" title="تم الفحص"><i class="ti ti-check"></i></button>`
+        : '<i class="ti ti-circle-check" style="color:#25D366;font-size:18px"></i>'
+      }
+    </div>`;
+  }).join('');
+}
+
+function markDone(id) {
+  const p = queue.find(x => x.id === id);
+  if (p) { p.done = true; renderQueue(); }
+}
+
+function addMsg(text, isOut) {
+  const chat = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.className = 'msg ' + (isOut ? 'msg-out' : 'msg-in');
+  d.innerHTML = text + `<div class="msg-time">${now()}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function getCurrentNum() {
+  const active = queue.filter(p => !p.done);
+  return active.length > 0 ? active[0].id : null;
+}
+
+function sendMsg(preset) {
+  const input = document.getElementById('msgInput');
+  const text = (preset || input.value).trim();
+  if (!text) return;
+  input.value = '';
+  addMsg(text, true);
+  setTimeout(() => botReply(text), 650);
+}
+
+function botReply(msg) {
+  const m = msg.trim();
+
+  if (nameStep) {
+    nameStep = false;
+    const num = queue.length + 1;
+    queue.push({ id: num, name: m, phone: '06xxxxxxxx', done: false });
+    renderQueue();
+    addMsg(
+      `تم تسجيلك بنجاح يا <strong>${m}</strong> ✅<br>
+       أنت رقم <strong>${num}</strong> في الطابور.<br>
+       العيادة تفتح الساعة 9:00 صباحاً.<br>
+       لمعرفة أين وصل الطابور أرسل: <strong>فين وصلتو</strong>`,
+      false
+    );
+    return;
+  }
+
+  if (m === 'حجز') {
+    nameStep = true;
+    addMsg('مرحباً! لحجز نوبتك من فضلك أرسل <strong>اسمك الكامل</strong>:', false);
+    return;
+  }
+
+  if (m.includes('فين') || m.includes('وصل')) {
+    const cur = getCurrentNum();
+    const waiting = queue.filter(p => !p.done);
+    if (cur) {
+      addMsg(
+        `الطبيب الآن يفحص المريض رقم <strong>${cur}</strong> 🏥<br>
+         في الطابور <strong>${waiting.length}</strong> شخص متبقي.<br>
+         سنرسل لك إشعاراً عند اقتراب دورك.`,
+        false
+      );
+    } else {
+      addMsg('الطابور فارغ حالياً، يمكنك القدوم مباشرة! ✅', false);
+    }
+    return;
+  }
+
+  if (m === 'إلغاء') {
+    addMsg('تم إلغاء حجزك. يمكنك الحجز مجدداً في أي وقت بإرسال كلمة <strong>حجز</strong>.', false);
+    return;
+  }
+
+  addMsg(
+    'عذراً، لم أفهم رسالتك 😊<br>أرسل <strong>حجز</strong> للحجز<br>أو <strong>فين وصلتو</strong> لمعرفة الطابور.',
+    false
+  );
+}
+
+// رسالة ترحيبية عند الفتح
+window.onload = () => {
+  renderQueue();
+  setTimeout(() => {
+    addMsg(
+      '👋 مرحباً بك في عيادة الدكتور أمين!<br>' +
+      'لحجز نوبتك أرسل: <strong>حجز</strong><br>' +
+      'لمعرفة الطابور أرسل: <strong>فين وصلتو</strong>',
+      false
+    );
+  }, 400);
+};
+</script>
+</body>
+</html>
